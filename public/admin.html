@@ -1,0 +1,1868 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Admin Panel — OzodCoder.uz</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+<style>
+  :root {
+    --bg: #060818;
+    --bg-2: #0a0e27;
+    --surface: #0f1535;
+    --surface-2: #151b3d;
+    --surface-hover: #1a2147;
+    --border: rgba(99, 130, 255, 0.12);
+    --border-strong: rgba(99, 130, 255, 0.25);
+    --primary: #4f7dff;
+    --primary-2: #7c5cff;
+    --primary-light: #a3b8ff;
+    --accent: #00d4ff;
+    --text: #e8ecff;
+    --muted: #8892b8;
+    --dim: #5a6388;
+    --success: #00d68f;
+    --warn: #ffb547;
+    --danger: #ff4d6d;
+    --gradient: linear-gradient(135deg, #4f7dff 0%, #7c5cff 50%, #00d4ff 100%);
+    --sidebar-w: 260px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  *::selection { background: rgba(79,125,255,0.3); color: var(--text); }
+
+  html { -webkit-text-size-adjust: 100%; }
+
+  body {
+    font-family: 'Manrope', -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+    min-height: 100vh;
+    background-image:
+      radial-gradient(ellipse 80% 50% at 50% -20%, rgba(79,125,255,0.15), transparent),
+      radial-gradient(ellipse 60% 50% at 80% 80%, rgba(124,92,255,0.08), transparent);
+    background-attachment: fixed;
+  }
+
+  h1, h2, h3, h4 { font-family: 'Space Grotesk', sans-serif; font-weight: 700; letter-spacing: -0.02em; }
+  a { color: inherit; text-decoration: none; }
+  button { font-family: inherit; cursor: pointer; border: none; background: none; color: inherit; }
+  input, select, textarea { font-family: inherit; }
+
+  /* ─── LOGIN ─── */
+  .login-wrap {
+    min-height: 100vh;
+    display: flex; align-items: center; justify-content: center;
+    padding: 20px;
+  }
+  .login-card {
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    border-radius: 20px;
+    padding: 40px;
+    max-width: 420px;
+    width: 100%;
+    box-shadow: 0 30px 80px rgba(0,0,0,0.5);
+  }
+  .login-logo {
+    display: flex; align-items: center; gap: 12px;
+    margin-bottom: 32px;
+    justify-content: center;
+  }
+  .login-logo .mark {
+    width: 44px; height: 44px; border-radius: 12px;
+    background: var(--gradient);
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; color: white; font-size: 16px;
+  }
+  .login-logo .text {
+    font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 22px;
+  }
+  .login-logo span {
+    background: var(--gradient);
+    -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .login-card h2 { font-size: 24px; margin-bottom: 6px; text-align: center; }
+  .login-card .sub { color: var(--muted); text-align: center; margin-bottom: 28px; font-size: 14px; }
+
+  /* ─── LAYOUT ─── */
+  .app { display: none; }
+  .app.show { display: block; }
+
+  .sidebar {
+    position: fixed;
+    top: 0; left: 0; bottom: 0;
+    width: var(--sidebar-w);
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    padding: 24px 16px;
+    display: flex; flex-direction: column;
+    z-index: 50;
+    transition: transform 0.3s;
+  }
+  .sidebar-logo {
+    display: flex; align-items: center; gap: 10px;
+    padding: 0 8px 20px;
+    margin-bottom: 20px;
+    border-bottom: 1px solid var(--border);
+  }
+  .sidebar-logo .mark {
+    width: 36px; height: 36px; border-radius: 10px;
+    background: var(--gradient);
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; color: white; font-size: 14px;
+  }
+  .sidebar-logo .text {
+    font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 16px;
+  }
+  .sidebar-logo .badge {
+    margin-left: auto;
+    background: rgba(0,214,143,0.15);
+    color: var(--success);
+    padding: 3px 8px;
+    border-radius: 6px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+  }
+
+  .sidebar-nav { list-style: none; display: flex; flex-direction: column; gap: 2px; flex: 1; }
+  .sidebar-nav a {
+    display: flex; align-items: center; gap: 12px;
+    padding: 11px 12px;
+    border-radius: 10px;
+    color: var(--muted);
+    font-size: 14px; font-weight: 500;
+    transition: all 0.15s;
+  }
+  .sidebar-nav a:hover { background: var(--surface-hover); color: var(--text); }
+  .sidebar-nav a.active {
+    background: rgba(79,125,255,0.15);
+    color: var(--text);
+    border: 1px solid var(--border-strong);
+  }
+  .sidebar-nav a svg { width: 18px; height: 18px; flex-shrink: 0; }
+  .sidebar-nav .badge-count {
+    margin-left: auto;
+    background: var(--danger);
+    color: white;
+    font-size: 10px;
+    padding: 2px 6px;
+    border-radius: 8px;
+    font-weight: 700;
+    min-width: 18px;
+    text-align: center;
+  }
+
+  .sidebar-user {
+    padding: 14px;
+    background: var(--bg-2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    display: flex; align-items: center; gap: 10px;
+    margin-top: auto;
+  }
+  .sidebar-user-avatar {
+    width: 36px; height: 36px; border-radius: 10px;
+    background: var(--gradient);
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; color: white; font-size: 13px;
+  }
+  .sidebar-user-info { flex: 1; min-width: 0; }
+  .sidebar-user-info b { display: block; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sidebar-user-info span { font-size: 11px; color: var(--muted); }
+  .sidebar-user-btn {
+    width: 28px; height: 28px; border-radius: 8px;
+    background: rgba(255,77,109,0.1);
+    display: flex; align-items: center; justify-content: center;
+    transition: background 0.15s;
+  }
+  .sidebar-user-btn:hover { background: rgba(255,77,109,0.2); }
+  .sidebar-user-btn svg { width: 14px; height: 14px; stroke: var(--danger); }
+
+  .main {
+    margin-left: var(--sidebar-w);
+    min-height: 100vh;
+    padding: 28px 32px;
+  }
+
+  /* Mobile sidebar */
+  .mobile-bar {
+    display: none;
+    padding: 12px 16px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    align-items: center;
+    justify-content: space-between;
+    position: sticky; top: 0;
+    z-index: 40;
+  }
+  .mobile-toggle {
+    width: 40px; height: 40px; border-radius: 10px;
+    background: var(--bg-2);
+    border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .mobile-toggle svg { width: 20px; height: 20px; stroke: var(--text); }
+  .sidebar-backdrop {
+    display: none;
+    position: fixed; inset: 0;
+    background: rgba(6,8,24,0.6);
+    backdrop-filter: blur(4px);
+    z-index: 45;
+  }
+
+  @media (max-width: 900px) {
+    .mobile-bar { display: flex; }
+    .sidebar { transform: translateX(-100%); }
+    .sidebar.open { transform: translateX(0); }
+    .sidebar-backdrop.show { display: block; }
+    .main { margin-left: 0; padding: 16px; }
+  }
+
+  /* ─── TYPOGRAPHY ─── */
+  .page-head { margin-bottom: 24px; display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; }
+  .page-head h1 { font-size: 28px; margin-bottom: 4px; }
+  .page-head .sub { color: var(--muted); font-size: 14px; }
+
+  /* ─── BUTTONS ─── */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    padding: 10px 16px;
+    border-radius: 10px;
+    font-weight: 600; font-size: 14px;
+    transition: all 0.15s;
+    white-space: nowrap;
+    border: 1px solid transparent;
+  }
+  .btn-primary { background: var(--gradient); color: white; box-shadow: 0 6px 16px -4px rgba(79,125,255,0.5); }
+  .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 10px 20px -4px rgba(79,125,255,0.7); }
+  .btn-ghost { background: var(--surface); color: var(--text); border-color: var(--border-strong); }
+  .btn-ghost:hover { background: var(--surface-hover); border-color: var(--primary); }
+  .btn-danger { background: rgba(255,77,109,0.15); color: var(--danger); border-color: rgba(255,77,109,0.3); }
+  .btn-danger:hover { background: rgba(255,77,109,0.25); }
+  .btn-sm { padding: 7px 12px; font-size: 13px; }
+  .btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none !important; }
+  .btn svg { width: 16px; height: 16px; }
+
+  /* ─── FORM ─── */
+  .field { margin-bottom: 16px; }
+  .field label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; color: var(--text); }
+  .field input, .field select, .field textarea {
+    width: 100%;
+    padding: 11px 14px;
+    background: var(--bg-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    color: var(--text);
+    font-size: 14px;
+    transition: all 0.15s;
+  }
+  .field textarea { resize: vertical; min-height: 90px; font-family: inherit; }
+  .field input:focus, .field select:focus, .field textarea:focus {
+    outline: none; border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(79,125,255,0.15);
+  }
+  .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media (max-width: 600px) { .field-row { grid-template-columns: 1fr; } }
+  .field-check { display: flex; align-items: center; gap: 10px; cursor: pointer; }
+  .field-check input { width: 18px; height: 18px; accent-color: var(--primary); cursor: pointer; }
+
+  /* ─── CARDS ─── */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px;
+  }
+  .card-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+  .card-head h3 { font-size: 16px; }
+
+  /* ─── STAT CARDS ─── */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+  .stat {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px;
+    position: relative;
+    overflow: hidden;
+  }
+  .stat::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0; height: 2px;
+    background: var(--gradient);
+    opacity: 0.7;
+  }
+  .stat-label { color: var(--muted); font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 8px; }
+  .stat-value { font-family: 'Space Grotesk', sans-serif; font-size: 28px; font-weight: 700; }
+  .stat-sub { font-size: 12px; margin-top: 6px; }
+  .stat-sub.up { color: var(--success); }
+  .stat-sub.down { color: var(--danger); }
+
+  .dashboard-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 20px;
+    margin-bottom: 20px;
+  }
+  @media (max-width: 1000px) { .dashboard-grid { grid-template-columns: 1fr; } }
+  .chart-wrap { position: relative; height: 280px; }
+  .chart-wrap-sm { position: relative; height: 240px; }
+
+  /* ─── TABLE ─── */
+  .table-wrap {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+  }
+  .table-toolbar {
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  .table-toolbar .search {
+    flex: 1;
+    min-width: 200px;
+    padding: 9px 12px 9px 36px;
+    background: var(--bg-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    color: var(--text);
+    font-size: 13px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%238892b8' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cline x1='21' y1='21' x2='16.65' y2='16.65'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: 12px center;
+  }
+  .table-toolbar select {
+    padding: 9px 12px;
+    background: var(--bg-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    color: var(--text);
+    font-size: 13px;
+    cursor: pointer;
+  }
+  .scroll-x { overflow-x: auto; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  th, td {
+    padding: 13px 18px;
+    text-align: left;
+    font-size: 13px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: middle;
+  }
+  th {
+    font-weight: 600;
+    color: var(--muted);
+    text-transform: uppercase;
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    background: var(--bg-2);
+    position: sticky; top: 0;
+  }
+  tr:hover td { background: rgba(79,125,255,0.03); }
+  tr:last-child td { border-bottom: 0; }
+
+  .status-pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 4px 10px;
+    border-radius: 100px;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  .status-pill::before {
+    content: ''; width: 6px; height: 6px; border-radius: 50%;
+  }
+  .status-new { background: rgba(79,125,255,0.15); color: var(--primary-light); }
+  .status-new::before { background: var(--primary); }
+  .status-in_progress { background: rgba(255,181,71,0.15); color: var(--warn); }
+  .status-in_progress::before { background: var(--warn); }
+  .status-done { background: rgba(0,214,143,0.15); color: var(--success); }
+  .status-done::before { background: var(--success); }
+  .status-cancelled { background: rgba(255,77,109,0.15); color: var(--danger); }
+  .status-cancelled::before { background: var(--danger); }
+
+  .row-actions { display: flex; gap: 6px; }
+  .icon-btn {
+    width: 32px; height: 32px; border-radius: 8px;
+    display: inline-flex; align-items: center; justify-content: center;
+    background: var(--bg-2);
+    border: 1px solid var(--border);
+    transition: all 0.15s;
+  }
+  .icon-btn:hover { background: var(--surface-hover); border-color: var(--primary); }
+  .icon-btn.danger:hover { background: rgba(255,77,109,0.15); border-color: var(--danger); }
+  .icon-btn.danger:hover svg { stroke: var(--danger); }
+  .icon-btn svg { width: 15px; height: 15px; stroke: var(--muted); transition: stroke 0.15s; }
+  .icon-btn:hover svg { stroke: var(--text); }
+
+  .pagination {
+    padding: 14px 18px;
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 13px;
+    color: var(--muted);
+    border-top: 1px solid var(--border);
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .pagination-btns { display: flex; gap: 6px; }
+  .pagination-btn {
+    width: 34px; height: 34px; border-radius: 8px;
+    background: var(--bg-2);
+    border: 1px solid var(--border);
+    display: inline-flex; align-items: center; justify-content: center;
+    color: var(--text);
+    font-size: 13px;
+    transition: all 0.15s;
+  }
+  .pagination-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+  .pagination-btn:not(:disabled):hover { border-color: var(--primary); }
+  .pagination-btn.active { background: var(--gradient); border-color: transparent; color: white; font-weight: 700; }
+
+  .empty {
+    padding: 60px 20px; text-align: center;
+    color: var(--muted);
+  }
+  .empty svg { width: 44px; height: 44px; opacity: 0.4; margin-bottom: 12px; }
+  .empty h4 { font-size: 16px; margin-bottom: 6px; color: var(--text); }
+
+  /* ─── MODAL ─── */
+  .modal-bd {
+    position: fixed; inset: 0;
+    background: rgba(6,8,24,0.85);
+    backdrop-filter: blur(8px);
+    z-index: 200;
+    display: none;
+    align-items: center; justify-content: center;
+    padding: 20px;
+    overflow-y: auto;
+  }
+  .modal-bd.show { display: flex; }
+  .modal {
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    border-radius: 18px;
+    padding: 28px;
+    max-width: 560px;
+    width: 100%;
+    max-height: 90vh;
+    overflow-y: auto;
+    position: relative;
+    animation: slideUp 0.2s ease;
+  }
+  @keyframes slideUp { from { transform: translateY(10px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+  .modal-close {
+    position: absolute; top: 14px; right: 14px;
+    width: 32px; height: 32px; border-radius: 8px;
+    background: var(--bg-2);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .modal-close svg { width: 16px; height: 16px; stroke: var(--muted); }
+  .modal h3 { font-size: 20px; margin-bottom: 4px; }
+  .modal .sub { color: var(--muted); font-size: 13px; margin-bottom: 20px; }
+  .modal-actions { display: flex; gap: 10px; margin-top: 20px; justify-content: flex-end; flex-wrap: wrap; }
+
+  .detail-row {
+    display: grid;
+    grid-template-columns: 140px 1fr;
+    gap: 12px;
+    padding: 10px 0;
+    font-size: 14px;
+    border-bottom: 1px dashed var(--border);
+  }
+  .detail-row:last-child { border: none; }
+  .detail-row b { color: var(--muted); font-weight: 500; font-size: 13px; }
+
+  /* ─── TOAST ─── */
+  .toast {
+    position: fixed;
+    bottom: 24px; right: 24px;
+    padding: 14px 20px;
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    border-radius: 12px;
+    display: flex; align-items: center; gap: 10px;
+    z-index: 300;
+    opacity: 0;
+    transform: translateX(20px);
+    transition: all 0.25s;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+    max-width: 90vw;
+    font-size: 14px;
+  }
+  .toast.show { opacity: 1; transform: translateX(0); }
+  .toast.success { border-left: 3px solid var(--success); }
+  .toast.error { border-left: 3px solid var(--danger); }
+  @media (max-width: 500px) { .toast { left: 12px; right: 12px; bottom: 12px; } }
+
+  /* ─── SPINNER ─── */
+  .spinner {
+    width: 14px; height: 14px;
+    border: 2px solid rgba(255,255,255,0.3);
+    border-top-color: white; border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .loader-full {
+    padding: 80px 20px;
+    text-align: center;
+  }
+  .loader-full .spinner {
+    width: 24px; height: 24px;
+    border-width: 3px;
+    border-color: rgba(79,125,255,0.2);
+    border-top-color: var(--primary);
+    margin: 0 auto;
+  }
+
+  /* ─── ACTIVITY FEED ─── */
+  .activity-list { list-style: none; display: flex; flex-direction: column; gap: 0; }
+  .activity-item {
+    display: flex; gap: 12px;
+    padding: 12px 0;
+    border-bottom: 1px dashed var(--border);
+    font-size: 13px;
+  }
+  .activity-item:last-child { border: none; }
+  .activity-icon {
+    width: 32px; height: 32px; border-radius: 50%;
+    background: rgba(79,125,255,0.15);
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .activity-icon svg { width: 14px; height: 14px; stroke: var(--primary-light); }
+  .activity-main { flex: 1; min-width: 0; }
+  .activity-main b { font-weight: 600; }
+  .activity-time { color: var(--dim); font-size: 11px; white-space: nowrap; margin-top: 2px; }
+
+  /* Utility */
+  .text-muted { color: var(--muted); }
+  .text-right { text-align: right; }
+  .mt-20 { margin-top: 20px; }
+  .flex-between { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════ LOGIN ═══════════════════════════════ -->
+<div class="login-wrap" id="loginScreen">
+  <div class="login-card">
+    <div class="login-logo">
+      <div class="mark">OC</div>
+      <div class="text">Ozod<span>Coder</span>.uz</div>
+    </div>
+    <h2>Admin panel</h2>
+    <div class="sub">Boshqaruv paneliga kirish</div>
+    <form id="loginForm" onsubmit="doLogin(event)">
+      <div class="field">
+        <label>Email</label>
+        <input type="email" id="loginEmail" placeholder="admin@ozodcoder.uz" required autocomplete="email">
+      </div>
+      <div class="field">
+        <label>Parol</label>
+        <input type="password" id="loginPass" placeholder="••••••••" required autocomplete="current-password">
+      </div>
+      <button class="btn btn-primary" style="width:100%" id="loginBtn">Kirish</button>
+    </form>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ APP ═══════════════════════════════ -->
+<div class="app" id="app">
+
+  <!-- ─── MOBILE BAR ─── -->
+  <div class="mobile-bar">
+    <button class="mobile-toggle" onclick="toggleSidebar()" aria-label="Menu">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+    </button>
+    <div class="login-logo" style="margin:0;padding:0;border:none">
+      <div class="mark">OC</div>
+      <div class="text">Admin</div>
+    </div>
+    <div style="width:40px"></div>
+  </div>
+
+  <div class="sidebar-backdrop" id="sbBackdrop" onclick="toggleSidebar()"></div>
+
+  <!-- ─── SIDEBAR ─── -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <div class="mark">OC</div>
+      <div class="text">Ozod<span style="background:var(--gradient);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent">Coder</span></div>
+      <span class="badge">ADMIN</span>
+    </div>
+
+    <ul class="sidebar-nav">
+      <li><a href="#" data-route="dashboard"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>Dashboard</a></li>
+      <li><a href="#" data-route="orders"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11H5a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7a2 2 0 0 0-2-2h-4"/><path d="M9 11V7a3 3 0 0 1 6 0v4"/></svg>Buyurtmalar <span class="badge-count" id="navNewOrders" style="display:none">0</span></a></li>
+      <li><a href="#" data-route="clients"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>Mijozlar</a></li>
+      <li><a href="#" data-route="services"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>Xizmatlar</a></li>
+      <li><a href="#" data-route="portfolio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>Portfolio</a></li>
+      <li><a href="#" data-route="blog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>Blog</a></li>
+      <li><a href="#" data-route="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h0a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h0a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v0a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>Sozlamalar</a></li>
+    </ul>
+
+    <div class="sidebar-user">
+      <div class="sidebar-user-avatar" id="userAvatar">A</div>
+      <div class="sidebar-user-info">
+        <b id="userEmail">admin@ozodcoder.uz</b>
+        <span>Administrator</span>
+      </div>
+      <button class="sidebar-user-btn" onclick="doLogout()" title="Chiqish">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+      </button>
+    </div>
+  </aside>
+
+  <!-- ─── MAIN ─── -->
+  <main class="main" id="main">
+    <div class="loader-full"><div class="spinner"></div></div>
+  </main>
+</div>
+
+<!-- ═══════════════════════════════ MODAL ═══════════════════════════════ -->
+<div class="modal-bd" id="modal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal()" aria-label="Yopish">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+    </button>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ TOAST ═══════════════════════════════ -->
+<div class="toast" id="toast"><span id="toastMsg"></span></div>
+
+<script>
+// ═══════════════════════════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════════════════════════
+const TOKEN_KEY = 'ozodcoder_admin_token';
+let currentRoute = 'dashboard';
+let ordersState = { page: 1, limit: 15, status: 'all', search: '', total: 0 };
+let clientsState = { page: 1, limit: 15, search: '', total: 0 };
+let chartInstances = {};
+
+const SERVICE_LABELS = {
+  'website': 'Veb-sayt yaratish', 'telegram-bot': 'Telegram bot',
+  'landing': 'Landing page', 'crm': 'CRM tizimi',
+  'instagram-smm': 'Instagram SMM', 'target-ads': 'Target reklama',
+  'content-planning': 'Kontent rejalashtirish', 'branding': 'Brending',
+  'starter-package': 'Starter paket', 'business-package': 'Business paket',
+  'premium-package': 'Premium paket', 'other': 'Boshqa',
+};
+const BUDGET_LABELS = {
+  '<1m': "1 mln so'mgacha", '1-3m': "1-3 mln so'm", '3-7m': "3-7 mln so'm",
+  '7-15m': "7-15 mln so'm", '15m+': "15 mln so'mdan ko'p", 'discuss': 'Muhokama qilamiz',
+};
+const STATUS_LABELS = {
+  new: 'Yangi', in_progress: 'Jarayonda', done: 'Bajarildi', cancelled: 'Bekor',
+};
+
+// ═══════════════════════════════════════════════════════════════
+// UTILS
+// ═══════════════════════════════════════════════════════════════
+function getToken() { return localStorage.getItem(TOKEN_KEY); }
+function setToken(t) { localStorage.setItem(TOKEN_KEY, t); }
+function clearToken() { localStorage.removeItem(TOKEN_KEY); }
+
+async function api(path, options = {}) {
+  const headers = { 'Content-Type': 'application/json', ...(options.headers || {}) };
+  const token = getToken();
+  if (token) headers.Authorization = 'Bearer ' + token;
+
+  const res = await fetch('/api/admin' + path, { ...options, headers });
+
+  if (res.status === 401) {
+    clearToken();
+    showLogin();
+    throw new Error("Sessiya tugagan. Qayta kiring.");
+  }
+
+  const ct = res.headers.get('content-type') || '';
+  if (!ct.includes('application/json')) {
+    if (!res.ok) throw new Error('Server xatosi');
+    return await res.text();
+  }
+
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error || 'Xato yuz berdi');
+  return data;
+}
+
+function toast(msg, type = 'success') {
+  const t = document.getElementById('toast');
+  t.className = 'toast ' + type + ' show';
+  document.getElementById('toastMsg').textContent = msg;
+  setTimeout(() => t.classList.remove('show'), 3500);
+}
+
+function escapeHtml(s) {
+  return String(s == null ? '' : s)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;').replace(/'/g, '&#039;');
+}
+
+function formatDate(d) {
+  if (!d) return '—';
+  const date = new Date(d);
+  const diff = (Date.now() - date.getTime()) / 1000;
+  if (diff < 60) return 'hozir';
+  if (diff < 3600) return Math.floor(diff / 60) + ' daq. oldin';
+  if (diff < 86400) return Math.floor(diff / 3600) + ' s. oldin';
+  if (diff < 86400 * 7) return Math.floor(diff / 86400) + ' kun oldin';
+  return date.toLocaleDateString('uz-UZ', { day: '2-digit', month: 'short', year: 'numeric' });
+}
+
+function formatDateFull(d) {
+  return new Date(d).toLocaleString('uz-UZ', { timeZone: 'Asia/Tashkent' });
+}
+
+// ═══════════════════════════════════════════════════════════════
+// MODAL
+// ═══════════════════════════════════════════════════════════════
+function openModal(html) {
+  document.getElementById('modalBody').innerHTML = html;
+  document.getElementById('modal').classList.add('show');
+  document.body.style.overflow = 'hidden';
+}
+function closeModal() {
+  document.getElementById('modal').classList.remove('show');
+  document.body.style.overflow = '';
+}
+document.getElementById('modal').addEventListener('click', (e) => {
+  if (e.target.id === 'modal') closeModal();
+});
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') closeModal();
+});
+
+// ═══════════════════════════════════════════════════════════════
+// AUTH
+// ═══════════════════════════════════════════════════════════════
+async function doLogin(e) {
+  e.preventDefault();
+  const btn = document.getElementById('loginBtn');
+  const email = document.getElementById('loginEmail').value.trim();
+  const password = document.getElementById('loginPass').value;
+
+  btn.disabled = true;
+  btn.innerHTML = '<div class="spinner"></div> Kirilmoqda...';
+
+  try {
+    const data = await fetch('/api/admin/auth/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, password }),
+    }).then(r => r.json().then(d => r.ok ? d : Promise.reject(new Error(d.error || 'Xato'))));
+
+    setToken(data.token);
+    showApp(data.admin);
+    toast('Xush kelibsiz!', 'success');
+  } catch (err) {
+    toast(err.message || 'Login xato', 'error');
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = 'Kirish';
+  }
+}
+
+function doLogout() {
+  if (!confirm('Chiqishni tasdiqlaysizmi?')) return;
+  clearToken();
+  Object.values(chartInstances).forEach(c => c?.destroy?.());
+  chartInstances = {};
+  showLogin();
+}
+
+function showLogin() {
+  document.getElementById('loginScreen').style.display = 'flex';
+  document.getElementById('app').classList.remove('show');
+}
+
+function showApp(admin) {
+  document.getElementById('loginScreen').style.display = 'none';
+  document.getElementById('app').classList.add('show');
+  if (admin) {
+    document.getElementById('userEmail').textContent = admin.email || '';
+    document.getElementById('userAvatar').textContent = (admin.email || 'A')[0].toUpperCase();
+  }
+  loadNewOrdersCount();
+  route(location.hash.replace('#', '') || 'dashboard');
+}
+
+async function checkAuth() {
+  if (!getToken()) { showLogin(); return; }
+  try {
+    const { admin } = await api('/auth/me');
+    showApp(admin);
+  } catch {
+    showLogin();
+  }
+}
+
+async function loadNewOrdersCount() {
+  try {
+    const { orders } = await api('/dashboard/stats');
+    const badge = document.getElementById('navNewOrders');
+    if (orders && orders.new > 0) {
+      badge.textContent = orders.new;
+      badge.style.display = 'inline-block';
+    } else {
+      badge.style.display = 'none';
+    }
+  } catch {}
+}
+
+// ═══════════════════════════════════════════════════════════════
+// ROUTING
+// ═══════════════════════════════════════════════════════════════
+const ROUTES = {
+  dashboard: renderDashboard,
+  orders: renderOrders,
+  clients: renderClients,
+  services: renderServices,
+  portfolio: renderPortfolio,
+  blog: renderBlog,
+  settings: renderSettings,
+};
+
+function route(name) {
+  if (!ROUTES[name]) name = 'dashboard';
+  currentRoute = name;
+  location.hash = name;
+
+  document.querySelectorAll('.sidebar-nav a').forEach(a => {
+    a.classList.toggle('active', a.dataset.route === name);
+  });
+
+  document.getElementById('main').innerHTML = '<div class="loader-full"><div class="spinner"></div></div>';
+
+  // Close mobile sidebar
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('sbBackdrop').classList.remove('show');
+
+  ROUTES[name]().catch(err => {
+    document.getElementById('main').innerHTML =
+      `<div class="card"><h3 style="color:var(--danger)">Xato</h3><p class="text-muted">${escapeHtml(err.message)}</p></div>`;
+  });
+}
+
+document.addEventListener('click', (e) => {
+  const a = e.target.closest('[data-route]');
+  if (a) { e.preventDefault(); route(a.dataset.route); }
+});
+
+window.addEventListener('hashchange', () => {
+  const name = location.hash.replace('#', '') || 'dashboard';
+  if (name !== currentRoute) route(name);
+});
+
+function toggleSidebar() {
+  document.getElementById('sidebar').classList.toggle('open');
+  document.getElementById('sbBackdrop').classList.toggle('show');
+}
+
+// ═══════════════════════════════════════════════════════════════
+// DASHBOARD
+// ═══════════════════════════════════════════════════════════════
+async function renderDashboard() {
+  const data = await api('/dashboard/stats');
+  const o = data.orders || {};
+
+  document.getElementById('main').innerHTML = `
+    <div class="page-head">
+      <div><h1>Dashboard</h1><div class="sub">Umumiy statistika va faollik</div></div>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat">
+        <div class="stat-label">Jami buyurtmalar</div>
+        <div class="stat-value">${o.total || 0}</div>
+        <div class="stat-sub text-muted">Umumiy soni</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">Yangi</div>
+        <div class="stat-value" style="color:var(--primary-light)">${o.new || 0}</div>
+        <div class="stat-sub up">⚡ E'tibor talab qiladi</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">Jarayonda</div>
+        <div class="stat-value" style="color:var(--warn)">${o.inProgress || 0}</div>
+        <div class="stat-sub text-muted">Ish davom etmoqda</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">Bajarilgan</div>
+        <div class="stat-value" style="color:var(--success)">${o.done || 0}</div>
+        <div class="stat-sub up">✓ Muvaffaqiyatli</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">Daromad (mln so'm)</div>
+        <div class="stat-value">${data.revenue || 0}</div>
+        <div class="stat-sub text-muted">Bajarilgan loyihalardan</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">Mijozlar</div>
+        <div class="stat-value">${data.clients || 0}</div>
+        <div class="stat-sub text-muted">Umumiy bazada</div>
+      </div>
+    </div>
+
+    <div class="dashboard-grid">
+      <div class="card">
+        <div class="card-head"><h3>So'nggi 30 kun</h3><span class="text-muted" style="font-size:12px">Buyurtmalar soni</span></div>
+        <div class="chart-wrap"><canvas id="chartDaily"></canvas></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>Xizmatlar bo'yicha</h3></div>
+        <div class="chart-wrap-sm"><canvas id="chartServices"></canvas></div>
+      </div>
+    </div>
+
+    <div class="dashboard-grid">
+      <div class="card">
+        <div class="card-head"><h3>Holat bo'yicha taqsimot</h3></div>
+        <div class="chart-wrap-sm"><canvas id="chartStatus"></canvas></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>So'nggi faollik</h3></div>
+        <ul class="activity-list" id="activityList"></ul>
+      </div>
+    </div>
+  `;
+
+  // Charts
+  Object.values(chartInstances).forEach(c => c?.destroy?.());
+  chartInstances = {};
+  Chart.defaults.color = '#8892b8';
+  Chart.defaults.borderColor = 'rgba(99,130,255,0.1)';
+  Chart.defaults.font.family = 'Manrope, sans-serif';
+
+  // Daily line chart
+  const ctxD = document.getElementById('chartDaily');
+  const dailyLabels = (data.daily || []).map(d => {
+    const dt = new Date(d.date);
+    return dt.toLocaleDateString('uz-UZ', { day: '2-digit', month: 'short' });
+  });
+  const dailyVals = (data.daily || []).map(d => d.count);
+
+  const gradient = ctxD.getContext('2d').createLinearGradient(0, 0, 0, 260);
+  gradient.addColorStop(0, 'rgba(79,125,255,0.4)');
+  gradient.addColorStop(1, 'rgba(79,125,255,0)');
+
+  chartInstances.daily = new Chart(ctxD, {
+    type: 'line',
+    data: {
+      labels: dailyLabels,
+      datasets: [{
+        label: 'Buyurtmalar',
+        data: dailyVals,
+        borderColor: '#4f7dff',
+        backgroundColor: gradient,
+        borderWidth: 2.5,
+        tension: 0.35,
+        fill: true,
+        pointRadius: 0,
+        pointHoverRadius: 5,
+        pointBackgroundColor: '#4f7dff',
+      }],
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        y: { beginAtZero: true, ticks: { precision: 0 } },
+        x: { grid: { display: false } },
+      },
+    },
+  });
+
+  // Services doughnut
+  const ctxS = document.getElementById('chartServices');
+  const services = data.byService || [];
+  chartInstances.services = new Chart(ctxS, {
+    type: 'doughnut',
+    data: {
+      labels: services.map(s => SERVICE_LABELS[s._id] || s._id),
+      datasets: [{
+        data: services.map(s => s.count),
+        backgroundColor: ['#4f7dff','#7c5cff','#00d4ff','#00d68f','#ffb547','#ff4d6d','#a3b8ff','#5a6388'],
+        borderWidth: 0,
+      }],
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      cutout: '65%',
+      plugins: { legend: { position: 'bottom', labels: { padding: 12, usePointStyle: true, pointStyle: 'circle', font: { size: 11 } } } },
+    },
+  });
+
+  // Status bar
+  const ctxSt = document.getElementById('chartStatus');
+  chartInstances.status = new Chart(ctxSt, {
+    type: 'bar',
+    data: {
+      labels: ['Yangi','Jarayonda','Bajarilgan','Bekor'],
+      datasets: [{
+        data: [o.new||0, o.inProgress||0, o.done||0, o.cancelled||0],
+        backgroundColor: ['#4f7dff','#ffb547','#00d68f','#ff4d6d'],
+        borderRadius: 8,
+        maxBarThickness: 50,
+      }],
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        y: { beginAtZero: true, ticks: { precision: 0 } },
+        x: { grid: { display: false } },
+      },
+    },
+  });
+
+  // Activity
+  const act = data.recentActivity || [];
+  document.getElementById('activityList').innerHTML = act.length
+    ? act.map(a => `
+        <li class="activity-item">
+          <div class="activity-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          </div>
+          <div class="activity-main">
+            <div><b>${escapeHtml(a.adminEmail)}</b> — ${escapeHtml(a.action)}</div>
+            ${a.details ? `<div class="text-muted" style="font-size:12px">${escapeHtml(a.details)}</div>` : ''}
+            <div class="activity-time">${formatDate(a.createdAt)}</div>
+          </div>
+        </li>
+      `).join('')
+    : '<li class="text-muted" style="padding:20px 0;text-align:center">Faollik yo\'q</li>';
+}
+
+// ═══════════════════════════════════════════════════════════════
+// ORDERS
+// ═══════════════════════════════════════════════════════════════
+async function renderOrders() {
+  document.getElementById('main').innerHTML = `
+    <div class="page-head">
+      <div><h1>Buyurtmalar</h1><div class="sub">Barcha buyurtmalarni boshqarish</div></div>
+      <button class="btn btn-ghost" onclick="exportOrders()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        CSV eksport
+      </button>
+    </div>
+
+    <div class="table-wrap">
+      <div class="table-toolbar">
+        <input type="text" class="search" id="orderSearch" placeholder="Ism, telefon yoki xabar bo'yicha qidirish..." value="${escapeHtml(ordersState.search)}">
+        <select id="orderStatusFilter">
+          <option value="all"${ordersState.status==='all'?' selected':''}>Barcha holatlar</option>
+          <option value="new"${ordersState.status==='new'?' selected':''}>Yangi</option>
+          <option value="in_progress"${ordersState.status==='in_progress'?' selected':''}>Jarayonda</option>
+          <option value="done"${ordersState.status==='done'?' selected':''}>Bajarilgan</option>
+          <option value="cancelled"${ordersState.status==='cancelled'?' selected':''}>Bekor qilingan</option>
+        </select>
+      </div>
+      <div class="scroll-x">
+        <table>
+          <thead>
+            <tr>
+              <th>Sana</th>
+              <th>Mijoz</th>
+              <th>Telefon</th>
+              <th>Xizmat</th>
+              <th>Byudjet</th>
+              <th>Holat</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="ordersBody"></tbody>
+        </table>
+      </div>
+      <div class="pagination" id="ordersPagination"></div>
+    </div>
+  `;
+
+  // Events
+  const s = document.getElementById('orderSearch');
+  let debounce;
+  s.addEventListener('input', () => {
+    clearTimeout(debounce);
+    debounce = setTimeout(() => { ordersState.search = s.value; ordersState.page = 1; loadOrders(); }, 300);
+  });
+  document.getElementById('orderStatusFilter').addEventListener('change', (e) => {
+    ordersState.status = e.target.value;
+    ordersState.page = 1;
+    loadOrders();
+  });
+
+  await loadOrders();
+}
+
+async function loadOrders() {
+  const qs = new URLSearchParams({
+    page: ordersState.page,
+    limit: ordersState.limit,
+    status: ordersState.status,
+  });
+  if (ordersState.search) qs.set('search', ordersState.search);
+
+  try {
+    const data = await api('/orders?' + qs);
+    ordersState.total = data.total;
+    const body = document.getElementById('ordersBody');
+    if (!data.orders.length) {
+      body.innerHTML = `<tr><td colspan="7"><div class="empty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 11H5a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7a2 2 0 0 0-2-2h-4"/></svg><h4>Buyurtma yo'q</h4><p>Filtrni o'zgartiring yoki kuting</p></div></td></tr>`;
+    } else {
+      body.innerHTML = data.orders.map(o => `
+        <tr>
+          <td class="text-muted" style="white-space:nowrap">${formatDate(o.createdAt)}</td>
+          <td><b>${escapeHtml(o.name)}</b></td>
+          <td><code style="font-size:12px;background:var(--bg-2);padding:3px 7px;border-radius:6px">${escapeHtml(o.phone)}</code></td>
+          <td>${escapeHtml(SERVICE_LABELS[o.service] || o.service)}</td>
+          <td class="text-muted">${escapeHtml(BUDGET_LABELS[o.budget] || '—')}</td>
+          <td><span class="status-pill status-${o.status}">${STATUS_LABELS[o.status]}</span></td>
+          <td>
+            <div class="row-actions">
+              <button class="icon-btn" onclick="viewOrder('${o._id}')" title="Ko'rish">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+              </button>
+              <button class="icon-btn danger" onclick="deleteOrder('${o._id}')" title="O'chirish">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+              </button>
+            </div>
+          </td>
+        </tr>
+      `).join('');
+    }
+    renderPagination('ordersPagination', data.pages, ordersState.page, (p) => { ordersState.page = p; loadOrders(); });
+  } catch (err) {
+    toast(err.message, 'error');
+  }
+}
+
+function renderPagination(id, totalPages, currentPage, onChange) {
+  const el = document.getElementById(id);
+  if (!totalPages || totalPages <= 1) { el.innerHTML = ''; return; }
+  const btns = [];
+  btns.push(`<button class="pagination-btn" ${currentPage<=1?'disabled':''} onclick="(${onChange.toString()})(${currentPage-1})">‹</button>`);
+  const start = Math.max(1, currentPage - 2);
+  const end = Math.min(totalPages, start + 4);
+  for (let p = start; p <= end; p++) {
+    btns.push(`<button class="pagination-btn ${p===currentPage?'active':''}" onclick="(${onChange.toString()})(${p})">${p}</button>`);
+  }
+  btns.push(`<button class="pagination-btn" ${currentPage>=totalPages?'disabled':''} onclick="(${onChange.toString()})(${currentPage+1})">›</button>`);
+  el.innerHTML = `<span>${totalPages} sahifa, jami ${id.includes('order') ? ordersState.total : clientsState.total}</span><div class="pagination-btns">${btns.join('')}</div>`;
+}
+
+async function viewOrder(id) {
+  try {
+    const { order } = await api('/orders/' + id);
+    openModal(`
+      <h3>Buyurtma tafsilotlari</h3>
+      <div class="sub">Qabul qilingan: ${formatDateFull(order.createdAt)}</div>
+
+      <div class="detail-row"><b>Ism</b><span>${escapeHtml(order.name)}</span></div>
+      <div class="detail-row"><b>Telefon</b><a href="tel:${escapeHtml(order.phone)}" style="color:var(--primary-light)">${escapeHtml(order.phone)}</a></div>
+      <div class="detail-row"><b>Xizmat</b><span>${escapeHtml(SERVICE_LABELS[order.service] || order.service)}</span></div>
+      <div class="detail-row"><b>Byudjet</b><span>${escapeHtml(BUDGET_LABELS[order.budget] || '—')}</span></div>
+      ${order.message ? `<div class="detail-row"><b>Xabar</b><span>${escapeHtml(order.message)}</span></div>` : ''}
+      <div class="detail-row"><b>Holat</b><span class="status-pill status-${order.status}">${STATUS_LABELS[order.status]}</span></div>
+
+      <div class="mt-20">
+        <div class="field">
+          <label>Statusni o'zgartirish</label>
+          <select id="ordStatus">
+            <option value="new"${order.status==='new'?' selected':''}>Yangi</option>
+            <option value="in_progress"${order.status==='in_progress'?' selected':''}>Jarayonda</option>
+            <option value="done"${order.status==='done'?' selected':''}>Bajarilgan</option>
+            <option value="cancelled"${order.status==='cancelled'?' selected':''}>Bekor qilingan</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Admin izohi</label>
+          <textarea id="ordNotes" placeholder="Ichki eslatma, mijoz haqida...">${escapeHtml(order.adminNotes || '')}</textarea>
+        </div>
+        <div class="field">
+          <label>Kutilayotgan daromad (mln so'm)</label>
+          <input type="number" id="ordRev" value="${order.estimatedRevenue || 0}" min="0" step="0.5">
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <a href="tel:${escapeHtml(order.phone)}" class="btn btn-ghost btn-sm">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+            Qo'ng'iroq
+          </a>
+          <a href="https://wa.me/${escapeHtml(order.phone.replace(/\\D/g,''))}" target="_blank" class="btn btn-ghost btn-sm">WhatsApp</a>
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button class="btn btn-ghost" onclick="closeModal()">Bekor qilish</button>
+        <button class="btn btn-primary" onclick="saveOrder('${order._id}')">Saqlash</button>
+      </div>
+    `);
+  } catch (err) {
+    toast(err.message, 'error');
+  }
+}
+
+async function saveOrder(id) {
+  const status = document.getElementById('ordStatus').value;
+  const adminNotes = document.getElementById('ordNotes').value;
+  const estimatedRevenue = parseFloat(document.getElementById('ordRev').value) || 0;
+  try {
+    await api('/orders/' + id, {
+      method: 'PATCH',
+      body: JSON.stringify({ status, adminNotes, estimatedRevenue }),
+    });
+    closeModal();
+    toast('Buyurtma yangilandi', 'success');
+    loadOrders();
+    loadNewOrdersCount();
+  } catch (err) { toast(err.message, 'error'); }
+}
+
+async function deleteOrder(id) {
+  if (!confirm("Buyurtmani o'chirishni tasdiqlaysizmi?")) return;
+  try {
+    await api('/orders/' + id, { method: 'DELETE' });
+    toast("Buyurtma o'chirildi", 'success');
+    loadOrders();
+    loadNewOrdersCount();
+  } catch (err) { toast(err.message, 'error'); }
+}
+
+function exportOrders() {
+  const token = getToken();
+  const qs = new URLSearchParams();
+  if (ordersState.status && ordersState.status !== 'all') qs.set('status', ordersState.status);
+  fetch('/api/admin/orders/export?' + qs, {
+    headers: { Authorization: 'Bearer ' + token },
+  })
+    .then(r => r.blob())
+    .then(blob => {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `orders-${Date.now()}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      toast('CSV yuklab olindi', 'success');
+    })
+    .catch(() => toast('Eksport xatosi', 'error'));
+}
+
+// ═══════════════════════════════════════════════════════════════
+// CLIENTS
+// ═══════════════════════════════════════════════════════════════
+async function renderClients() {
+  document.getElementById('main').innerHTML = `
+    <div class="page-head">
+      <div><h1>Mijozlar</h1><div class="sub">Barcha mijozlar va buyurtma tarixi</div></div>
+    </div>
+    <div class="table-wrap">
+      <div class="table-toolbar">
+        <input type="text" class="search" id="clientSearch" placeholder="Ism yoki telefon bo'yicha qidirish..." value="${escapeHtml(clientsState.search)}">
+      </div>
+      <div class="scroll-x">
+        <table>
+          <thead><tr><th>Ism</th><th>Telefon</th><th>Buyurtmalar</th><th>Oxirgi</th><th>Taglar</th><th></th></tr></thead>
+          <tbody id="clientsBody"></tbody>
+        </table>
+      </div>
+      <div class="pagination" id="clientsPagination"></div>
+    </div>
+  `;
+  const s = document.getElementById('clientSearch');
+  let deb;
+  s.addEventListener('input', () => {
+    clearTimeout(deb);
+    deb = setTimeout(() => { clientsState.search = s.value; clientsState.page = 1; loadClients(); }, 300);
+  });
+  await loadClients();
+}
+
+async function loadClients() {
+  const qs = new URLSearchParams({ page: clientsState.page, limit: clientsState.limit });
+  if (clientsState.search) qs.set('search', clientsState.search);
+  try {
+    const data = await api('/clients?' + qs);
+    clientsState.total = data.total;
+    const body = document.getElementById('clientsBody');
+    if (!data.clients.length) {
+      body.innerHTML = `<tr><td colspan="6"><div class="empty"><h4>Mijozlar yo'q</h4></div></td></tr>`;
+    } else {
+      body.innerHTML = data.clients.map(c => `
+        <tr>
+          <td><b>${escapeHtml(c.name)}</b></td>
+          <td><code style="font-size:12px">${escapeHtml(c.phone)}</code></td>
+          <td>${c.totalOrders || 0} ${c.totalOrders >= 2 ? '<span class="status-pill status-done" style="margin-left:6px">Doimiy</span>' : ''}</td>
+          <td class="text-muted">${c.lastOrderAt ? formatDate(c.lastOrderAt) : '—'}</td>
+          <td>${(c.tags || []).map(t => `<span class="status-pill status-new">${escapeHtml(t)}</span>`).join(' ') || '—'}</td>
+          <td>
+            <div class="row-actions">
+              <button class="icon-btn" onclick="viewClient('${c._id}')" title="Tafsilotlar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 013 3L7 19l-4 1 1-4L16.5 3.5z"/></svg></button>
+              <button class="icon-btn danger" onclick="deleteClient('${c._id}')" title="O'chirish"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/></svg></button>
+            </div>
+          </td>
+        </tr>
+      `).join('');
+    }
+    renderPagination('clientsPagination', data.pages, clientsState.page, (p) => { clientsState.page = p; loadClients(); });
+  } catch (err) { toast(err.message, 'error'); }
+}
+
+async function viewClient(id) {
+  try {
+    const { client, orders } = await api('/clients/' + id);
+    openModal(`
+      <h3>${escapeHtml(client.name)}</h3>
+      <div class="sub">${escapeHtml(client.phone)} · ${client.totalOrders} buyurtma</div>
+
+      <div class="field mt-20">
+        <label>Ism</label>
+        <input type="text" id="clName" value="${escapeHtml(client.name)}">
+      </div>
+      <div class="field">
+        <label>Izohlar</label>
+        <textarea id="clNotes" placeholder="Ichki eslatma...">${escapeHtml(client.notes || '')}</textarea>
+      </div>
+      <div class="field">
+        <label>Taglar (vergul bilan)</label>
+        <input type="text" id="clTags" value="${escapeHtml((client.tags || []).join(', '))}" placeholder="VIP, doimiy, ishonchli">
+      </div>
+
+      <h4 style="font-size:15px;margin:20px 0 10px">Buyurtmalar tarixi (${orders.length})</h4>
+      <div style="max-height:200px;overflow-y:auto;border:1px solid var(--border);border-radius:10px">
+        ${orders.length
+          ? orders.map(o => `
+            <div style="padding:10px 14px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;gap:10px;font-size:13px">
+              <div>
+                <b>${escapeHtml(SERVICE_LABELS[o.service] || o.service)}</b>
+                <div class="text-muted" style="font-size:11px">${formatDate(o.createdAt)}</div>
+              </div>
+              <span class="status-pill status-${o.status}">${STATUS_LABELS[o.status]}</span>
+            </div>
+          `).join('')
+          : '<div class="empty" style="padding:20px">Buyurtmalar yo\'q</div>'
+        }
+      </div>
+
+      <div class="modal-actions">
+        <button class="btn btn-ghost" onclick="closeModal()">Yopish</button>
+        <button class="btn btn-primary" onclick="saveClient('${id}')">Saqlash</button>
+      </div>
+    `);
+  } catch (err) { toast(err.message, 'error'); }
+}
+
+async function saveClient(id) {
+  const name = document.getElementById('clName').value.trim();
+  const notes = document.getElementById('clNotes').value;
+  const tags = document.getElementById('clTags').value.split(',').map(t => t.trim()).filter(Boolean);
+  try {
+    await api('/clients/' + id, { method: 'PATCH', body: JSON.stringify({ name, notes, tags }) });
+    closeModal();
+    toast('Mijoz yangilandi', 'success');
+    loadClients();
+  } catch (err) { toast(err.message, 'error'); }
+}
+
+async function deleteClient(id) {
+  if (!confirm("Mijozni o'chirishni tasdiqlaysizmi?")) return;
+  try {
+    await api('/clients/' + id, { method: 'DELETE' });
+    toast("Mijoz o'chirildi", 'success');
+    loadClients();
+  } catch (err) { toast(err.message, 'error'); }
+}
+
+// ═══════════════════════════════════════════════════════════════
+// SERVICES
+// ═══════════════════════════════════════════════════════════════
+async function renderServices() {
+  const { services } = await api('/services');
+
+  const catLabels = { it: 'IT', smm: 'SMM', package: 'Paket', other: 'Boshqa' };
+  const grouped = { it: [], smm: [], package: [], other: [] };
+  services.forEach(s => { (grouped[s.category] || grouped.other).push(s); });
+
+  document.getElementById('main').innerHTML = `
+    <div class="page-head">
+      <div><h1>Xizmatlar</h1><div class="sub">Saytda ko'rsatiladigan xizmatlar</div></div>
+      <button class="btn btn-primary" onclick="openServiceModal()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Yangi xizmat
+      </button>
+    </div>
+
+    ${Object.keys(grouped).map(cat => grouped[cat].length ? `
+      <div style="margin-bottom:28px">
+        <h3 style="font-size:14px;text-transform:uppercase;color:var(--muted);letter-spacing:0.1em;margin-bottom:12px">${catLabels[cat]}</h3>
+        <div class="grid-2">
+          ${grouped[cat].map(s => `
+            <div class="card">
+              <div class="flex-between" style="margin-bottom:8px">
+                <h3>${escapeHtml(s.title)}</h3>
+                <span class="status-pill ${s.active ? 'status-done' : 'status-cancelled'}">${s.active ? 'Faol' : 'Yashirin'}</span>
+              </div>
+              <p class="text-muted" style="font-size:13px;margin-bottom:12px">${escapeHtml(s.description)}</p>
+              ${s.price ? `<div style="color:var(--primary-light);font-weight:600;font-size:13px;margin-bottom:12px">${escapeHtml(s.price)}</div>` : ''}
+              <div style="display:flex;gap:8px">
+                <button class="btn btn-ghost btn-sm" onclick='openServiceModal(${JSON.stringify(s).replace(/'/g, "&#39;")})'>Tahrirlash</button>
+                <button class="btn btn-danger btn-sm" onclick="deleteService('${s._id}')">O'chirish</button>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    ` : '').join('')}
+
+    ${services.length === 0 ? `<div class="card"><div class="empty"><h4>Xizmatlar yo'q</h4><p>Birinchi xizmatni yarating</p></div></div>` : ''}
+  `;
+}
+
+function openServiceModal(svc) {
+  const isEdit = !!svc;
+  openModal(`
+    <h3>${isEdit ? 'Xizmatni tahrirlash' : 'Yangi xizmat'}</h3>
+    <div class="sub">Saytda ko'rsatiladigan xizmat</div>
+
+    <div class="field">
+      <label>Nomi *</label>
+      <input type="text" id="svcTitle" value="${escapeHtml(svc?.title || '')}" placeholder="Veb-sayt yaratish">
+    </div>
+    <div class="field">
+      <label>Tavsif *</label>
+      <textarea id="svcDesc" placeholder="Qisqacha tavsif...">${escapeHtml(svc?.description || '')}</textarea>
+    </div>
+    <div class="field-row">
+      <div class="field">
+        <label>Kategoriya *</label>
+        <select id="svcCat">
+          <option value="it"${svc?.category==='it'?' selected':''}>IT</option>
+          <option value="smm"${svc?.category==='smm'?' selected':''}>SMM</option>
+          <option value="package"${svc?.category==='package'?' selected':''}>Paket</option>
+          <option value="other"${svc?.category==='other'?' selected':''}>Boshqa</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Narx</label>
+        <input type="text" id="svcPrice" value="${escapeHtml(svc?.price || '')}" placeholder="2 500 000 so'mdan">
+      </div>
+    </div>
+    <div class="field-row">
+      <div class="field">
+        <label>Tartib raqami</label>
+        <input type="number" id="svcOrder" value="${svc?.order || 0}">
+      </div>
+      <div class="field">
+        <label>Holat</label>
+        <label class="field-check">
+          <input type="checkbox" id="svcActive"${svc?.active !== false ? ' checked' : ''}>
+          <span>Saytda ko'rinadi</span>
+        </label>
+      </div>
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal()">Bekor</button>
+      <button class="btn btn-primary" onclick="saveService('${svc?._id || ''}')">${isEdit ? 'Yangilash' : 'Yaratish'}</button>
+    </div>
+  `);
+}
+
+async function saveService(id) {
+  const payload = {
+    title: document.getElementById('svcTitle').value.trim(),
+    description: document.getElementById('svcDesc').value.trim(),
+    category: document.getElementById('svcCat').value,
+    price: document.getElementById('svcPrice').value.trim(),
+    order: parseInt(document.getElementById('svcOrder').value) || 0,
+    active: document.getElementById('svcActive').checked,
+  };
+  if (!payload.title || !payload.description) return toast('Nom va tavsif kerak', 'error');
+  try {
+    if (id) {
+      await api('/services/' + id, { method: 'PATCH', body: JSON.stringify(payload) });
+      toast('Xizmat yangilandi', 'success');
+    } else {
+      await api('/services', { method: 'POST', body: JSON.stringify(payload) });
+      toast('Xizmat yaratildi', 'success');
+    }
+    closeModal();
+    renderServices();
+  } catch (err) { toast(err.message, 'error'); }
+}
+
+async function deleteService(id) {
+  if (!confirm("O'chirishni tasdiqlaysizmi?")) return;
+  try {
+    await api('/services/' + id, { method: 'DELETE' });
+    toast("O'chirildi", 'success');
+    renderServices();
+  } catch (err) { toast(err.message, 'error'); }
+}
+
+// ═══════════════════════════════════════════════════════════════
+// PORTFOLIO
+// ═══════════════════════════════════════════════════════════════
+async function renderPortfolio() {
+  const { items } = await api('/portfolio');
+  document.getElementById('main').innerHTML = `
+    <div class="page-head">
+      <div><h1>Portfolio</h1><div class="sub">Saytda ko'rsatiladigan loyihalar</div></div>
+      <button class="btn btn-primary" onclick="openPortfolioModal()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Yangi loyiha
+      </button>
+    </div>
+
+    <div class="grid-2">
+      ${items.map(p => `
+        <div class="card" style="padding:0;overflow:hidden">
+          <div style="height:120px;background:${p.imageUrl ? `url('${escapeHtml(p.imageUrl)}') center/cover` : escapeHtml(p.gradient)};display:flex;align-items:center;justify-content:center;font-family:'Space Grotesk';font-size:42px;font-weight:700;color:white;position:relative">
+            ${!p.imageUrl ? escapeHtml(p.initials || p.title.slice(0,2)) : ''}
+            ${!p.visible ? '<div style="position:absolute;top:10px;right:10px;background:rgba(255,77,109,0.9);padding:4px 10px;border-radius:100px;font-size:10px;font-weight:700">YASHIRIN</div>' : ''}
+          </div>
+          <div style="padding:16px">
+            <div class="flex-between" style="margin-bottom:6px">
+              <h3 style="font-size:16px">${escapeHtml(p.title)}</h3>
+              ${p.tag ? `<span class="status-pill status-new" style="font-size:10px">${escapeHtml(p.tag)}</span>` : ''}
+            </div>
+            <p class="text-muted" style="font-size:13px;margin-bottom:12px">${escapeHtml(p.description.slice(0, 100))}${p.description.length > 100 ? '...' : ''}</p>
+            <div style="display:flex;gap:8px">
+              <button class="btn btn-ghost btn-sm" onclick='openPortfolioModal(${JSON.stringify(p).replace(/'/g, "&#39;")})'>Tahrirlash</button>
+              <button class="btn btn-danger btn-sm" onclick="deletePortfolio('${p._id}')">O'chirish</button>
+            </div>
+          </div>
+        </div>
+      `).join('')}
+    </div>
+    ${items.length === 0 ? `<div class="card"><div class="empty"><h4>Loyihalar yo'q</h4></div></div>` : ''}
+  `;
+}
+
+function openPortfolioModal(item) {
+  const isEdit = !!item;
+  openModal(`
+    <h3>${isEdit ? 'Loyihani tahrirlash' : 'Yangi loyiha'}</h3>
+    <div class="field">
+      <label>Nomi *</label>
+      <input type="text" id="pfTitle" value="${escapeHtml(item?.title || '')}" placeholder="HisobFit.uz">
+    </div>
+    <div class="field">
+      <label>Tavsif *</label>
+      <textarea id="pfDesc" placeholder="Loyiha haqida...">${escapeHtml(item?.description || '')}</textarea>
+    </div>
+    <div class="field-row">
+      <div class="field">
+        <label>Tag</label>
+        <input type="text" id="pfTag" value="${escapeHtml(item?.tag || '')}" placeholder="Veb-sayt">
+      </div>
+      <div class="field">
+        <label>Qisqartma (2-4 harf)</label>
+        <input type="text" id="pfInit" value="${escapeHtml(item?.initials || '')}" placeholder="HF" maxlength="4">
+      </div>
+    </div>
+    <div class="field">
+      <label>Rasm URL (ixtiyoriy)</label>
+      <input type="url" id="pfImg" value="${escapeHtml(item?.imageUrl || '')}" placeholder="https://i.imgur.com/..">
+    </div>
+    <div class="field">
+      <label>Gradient (rasmsiz fon)</label>
+      <input type="text" id="pfGrad" value="${escapeHtml(item?.gradient || 'linear-gradient(135deg, #4f7dff, #7c5cff)')}">
+    </div>
+    <div class="field-row">
+      <div class="field">
+        <label>Natija (metrika)</label>
+        <input type="text" id="pfMetric" value="${escapeHtml(item?.metric || '')}" placeholder="+2000 foydalanuvchi">
+      </div>
+      <div class="field">
+        <label>Muddat</label>
+        <input type="text" id="pfDur" value="${escapeHtml(item?.duration || '')}" placeholder="2 oy">
+      </div>
+    </div>
+    <div class="field">
+      <label>Link (ixtiyoriy)</label>
+      <input type="url" id="pfLink" value="${escapeHtml(item?.link || '')}" placeholder="https://...">
+    </div>
+    <div class="field-row">
+      <div class="field">
+        <label>Tartib</label>
+        <input type="number" id="pfOrder" value="${item?.order || 0}">
+      </div>
+      <div class="field">
+        <label>Holat</label>
+        <label class="field-check">
+          <input type="checkbox" id="pfVis"${item?.visible !== false ? ' checked' : ''}>
+          <span>Saytda ko'rinadi</span>
+        </label>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal()">Bekor</button>
+      <button class="btn btn-primary" onclick="savePortfolio('${item?._id || ''}')">${isEdit ? 'Yangilash' : 'Yaratish'}</button>
+    </div>
+  `);
+}
+
+async function savePortfolio(id) {
+  const payload = {
+    title: document.getElementById('pfTitle').value.trim(),
+    description: document.getElementById('pfDesc').value.trim(),
+    tag: document.getElementById('pfTag').value.trim(),
+    initials: document.getElementById('pfInit').value.trim(),
+    imageUrl: document.getElementById('pfImg').value.trim(),
+    gradient: document.getElementById('pfGrad').value.trim(),
+    metric: document.getElementById('pfMetric').value.trim(),
+    duration: document.getElementById('pfDur').value.trim(),
+    link: document.getElementById('pfLink').value.trim(),
+    order: parseInt(document.getElementById('pfOrder').value) || 0,
+    visible: document.getElementById('pfVis').checked,
+  };
+  if (!payload.title || !payload.description) return toast('Nom va tavsif kerak', 'error');
+  try {
+    if (id) {
+      await api('/portfolio/' + id, { method: 'PATCH', body: JSON.stringify(payload) });
+      toast('Yangilandi', 'success');
+    } else {
+      await api('/portfolio', { method: 'POST', body: JSON.stringify(payload) });
+      toast('Yaratildi', 'success');
+    }
+    closeModal();
+    renderPortfolio();
+  } catch (err) { toast(err.message, 'error'); }
+}
+
+async function deletePortfolio(id) {
+  if (!confirm("O'chirishni tasdiqlaysizmi?")) return;
+  try {
+    await api('/portfolio/' + id, { method: 'DELETE' });
+    toast("O'chirildi", 'success');
+    renderPortfolio();
+  } catch (err) { toast(err.message, 'error'); }
+}
+
+// ═══════════════════════════════════════════════════════════════
+// BLOG
+// ═══════════════════════════════════════════════════════════════
+async function renderBlog() {
+  const { posts } = await api('/posts');
+  document.getElementById('main').innerHTML = `
+    <div class="page-head">
+      <div><h1>Blog</h1><div class="sub">Maqolalar va SEO kontent</div></div>
+      <button class="btn btn-primary" onclick="openPostModal()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Yangi maqola
+      </button>
+    </div>
+
+    <div class="table-wrap">
+      <div class="scroll-x">
+        <table>
+          <thead><tr><th>Sarlavha</th><th>Kategoriya</th><th>Ko'rishlar</th><th>Sana</th><th>Holat</th><th></th></tr></thead>
+          <tbody>
+            ${posts.length ? posts.map(p => `
+              <tr>
+                <td><b>${escapeHtml(p.title)}</b><div class="text-muted" style="font-size:12px">/${escapeHtml(p.slug)}</div></td>
+                <td>${escapeHtml(p.category)}</td>
+                <td>${p.views || 0}</td>
+                <td class="text-muted">${formatDate(p.createdAt)}</td>
+                <td><span class="status-pill ${p.published ? 'status-done' : 'status-cancelled'}">${p.published ? 'Chop etilgan' : 'Yashirin'}</span></td>
+                <td>
+                  <div class="row-actions">
+                    <button class="icon-btn" onclick="editPost('${p._id}')" title="Tahrirlash"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 013 3L7 19l-4 1 1-4L16.5 3.5z"/></svg></button>
+                    <button class="icon-btn" onclick="togglePost('${p._id}')" title="${p.published ? 'Yashirish' : 'Chop etish'}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
+                    <button class="icon-btn danger" onclick="deletePost('${p._id}')" title="O'chirish"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/></svg></button>
+                  </div>
+                </td>
+              </tr>
+            `).join('') : `<tr><td colspan="6"><div class="empty"><h4>Maqolalar yo'q</h4></div></td></tr>`}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+async function editPost(id) {
+  const { post } = await api('/posts/' + id);
+  openPostModal(post);
+}
+
+function openPostModal(post) {
+  const isEdit = !!post;
+  openModal(`
+    <h3>${isEdit ? 'Maqolani tahrirlash' : 'Yangi maqola'}</h3>
+
+    <div class="field">
+      <label>Sarlavha *</label>
+      <input type="text" id="psTitle" value="${escapeHtml(post?.title || '')}" placeholder="O'zbekistonda Instagram-ni qanday rivojlantirish kerak">
+    </div>
+    <div class="field">
+      <label>Qisqa tavsif (excerpt)</label>
+      <textarea id="psExcerpt" placeholder="Maqolaning qisqa tavsifi...">${escapeHtml(post?.excerpt || '')}</textarea>
+    </div>
+    <div class="field">
+      <label>Matn *</label>
+      <textarea id="psContent" style="min-height:200px" placeholder="Maqola matni...">${escapeHtml(post?.content || '')}</textarea>
+    </div>
+    <div class="field-row">
+      <div class="field">
+        <label>Kategoriya</label>
+        <input type="text" id="psCat" value="${escapeHtml(post?.category || 'IT')}" placeholder="IT, SMM, Biznes">
+      </div>
+      <div class="field">
+        <label>Holat</label>
+        <label class="field-check">
+          <input type="checkbox" id="psPub"${post?.published !== false ? ' checked' : ''}>
+          <span>Chop etilgan</span>
+        </label>
+      </div>
+    </div>
+    <div class="field">
+      <label>SEO teglar (vergul bilan)</label>
+      <input type="text" id="psTags" value="${escapeHtml((post?.seoTags || []).join(', '))}" placeholder="instagram, SMM, biznes">
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal()">Bekor</button>
+      <button class="btn btn-primary" onclick="savePost('${post?._id || ''}')">${isEdit ? 'Yangilash' : 'Yaratish'}</button>
+    </div>
+  `);
+}
+
+async function savePost(id) {
+  const payload = {
+    title: document.getElementById('psTitle').value.trim(),
+    excerpt: document.getElementById('psExcerpt').value.trim(),
+    content: document.getElementById('psContent').value,
+    category: document.getElementById('psCat').value.trim() || 'IT',
+    seoTags: document.getElementById('psTags').value.split(',').map(t => t.trim()).filter(Boolean),
+    published: document.getElementById('psPub').checked,
+  };
+  if (!payload.title || !payload.content) return toast('Sarlavha va matn kerak', 'error');
+  try {
+    if (id) {
+      await api('/posts/' + id, { method: 'PATCH', body: JSON.stringify(payload) });
+      toast('Yangilandi', 'success');
+    } else {
+      await api('/posts', { method: 'POST', body: JSON.stringify(payload) });
+      toast('Yaratildi', 'success');
+    }
+    closeModal();
+    renderBlog();
+  } catch (err) { toast(err.message, 'error'); }
+}
+
+async function togglePost(id) {
+  try {
+    await api('/posts/' + id + '/toggle', { method: 'POST' });
+    toast('Holat o\'zgartirildi', 'success');
+    renderBlog();
+  } catch (err) { toast(err.message, 'error'); }
+}
+
+async function deletePost(id) {
+  if (!confirm("O'chirishni tasdiqlaysizmi?")) return;
+  try {
+    await api('/posts/' + id, { method: 'DELETE' });
+    toast("O'chirildi", 'success');
+    renderBlog();
+  } catch (err) { toast(err.message, 'error'); }
+}
+
+// ═══════════════════════════════════════════════════════════════
+// SETTINGS
+// ═══════════════════════════════════════════════════════════════
+async function renderSettings() {
+  const { admin } = await api('/auth/me');
+  document.getElementById('main').innerHTML = `
+    <div class="page-head">
+      <div><h1>Sozlamalar</h1><div class="sub">Admin hisobi va tizim</div></div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-head"><h3>Admin hisobi</h3></div>
+        <div class="detail-row"><b>Email</b><span>${escapeHtml(admin.email)}</span></div>
+        <div class="detail-row"><b>Ism</b><span>${escapeHtml(admin.name || '—')}</span></div>
+        <div class="detail-row"><b>Oxirgi kirish</b><span>${admin.lastLogin ? formatDateFull(admin.lastLogin) : '—'}</span></div>
+        <div class="detail-row"><b>Yaratilgan</b><span>${formatDateFull(admin.createdAt)}</span></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h3>Parolni o'zgartirish</h3></div>
+        <div class="field">
+          <label>Eski parol</label>
+          <input type="password" id="oldPass" autocomplete="current-password">
+        </div>
+        <div class="field">
+          <label>Yangi parol (kamida 6 belgi)</label>
+          <input type="password" id="newPass" autocomplete="new-password" minlength="6">
+        </div>
+        <button class="btn btn-primary" onclick="changePassword()">Yangilash</button>
+      </div>
+    </div>
+
+    <div class="card mt-20">
+      <div class="card-head"><h3>Tizim haqida</h3></div>
+      <div class="detail-row"><b>Versiya</b><span>OzodCoder.uz v2.0 + Admin Panel</span></div>
+      <div class="detail-row"><b>Backend</b><span>Node.js + Express + MongoDB</span></div>
+      <div class="detail-row"><b>Telegram bot</b><span id="tgStatus">Tekshirilmoqda...</span></div>
+    </div>
+  `;
+
+  // Telegram status tekshirish
+  api('/system').then(sys => {
+    const el = document.getElementById('tgStatus');
+    if (el) el.textContent = sys.telegramConfigured ? 'Sozlangan ✅' : "Sozlanmagan ❌ (.env'ga TELEGRAM_BOT_TOKEN qo'shing)";
+  }).catch(() => {});
+}
+
+async function changePassword() {
+  const oldPassword = document.getElementById('oldPass').value;
+  const newPassword = document.getElementById('newPass').value;
+  if (!oldPassword || !newPassword) return toast('Barcha maydonlarni to\'ldiring', 'error');
+  if (newPassword.length < 6) return toast('Parol kamida 6 belgi', 'error');
+  try {
+    await api('/auth/change-password', { method: 'POST', body: JSON.stringify({ oldPassword, newPassword }) });
+    toast('Parol yangilandi', 'success');
+    document.getElementById('oldPass').value = '';
+    document.getElementById('newPass').value = '';
+  } catch (err) { toast(err.message, 'error'); }
+}
+
+// ═══════════════════════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════════════════════
+checkAuth();
+
+// New orders counter har 60 sekundda
+setInterval(() => { if (getToken()) loadNewOrdersCount(); }, 60000);
+</script>
+</body>
+</html>
